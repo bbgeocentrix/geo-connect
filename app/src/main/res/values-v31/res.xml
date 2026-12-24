@@ -1,1 +1,9 @@
-
+<resources>
+  <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/black2</item>
+    <item name="android:windowSplashScreenBackground">@color/black2</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_logo</item>
+    <item name="android:colorAccent">#1F51FF</item>
+    <item name="android:colorPrimary">#0F52BA</item>
+  </style>
+</resources>
