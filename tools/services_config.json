@@ -1,1 +1,184 @@
-
+{
+  "services": [
+    {
+      "id": "facebook",
+      "label": "Facebook",
+      "icon": "ic_svc_facebook",
+      "web_url": "https://m.facebook.com/",
+      "allowed_hosts": [
+        "facebook.com",
+        "fbcdn.net"
+      ],
+      "android_package": "com.facebook.katana"
+    },
+    {
+      "id": "messenger",
+      "label": "Messenger",
+      "icon": "ic_svc_messenger",
+      "web_url": "https://www.messenger.com/",
+      "allowed_hosts": [
+        "messenger.com",
+        "facebook.com",
+        "fbcdn.net"
+      ],
+      "android_package": "com.facebook.orca"
+    },
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "icon": "ic_svc_instagram",
+      "web_url": "https://www.instagram.com/",
+      "allowed_hosts": [
+        "instagram.com",
+        "cdninstagram.com",
+        "facebook.com"
+      ],
+      "android_package": "com.instagram.android"
+    },
+    {
+      "id": "tiktok",
+      "label": "TikTok",
+      "icon": "ic_svc_tiktok",
+      "web_url": "https://www.tiktok.com/",
+      "allowed_hosts": [
+        "tiktok.com"
+      ],
+      "android_package": "com.zhiliaoapp.musically"
+    },
+    {
+      "id": "threads",
+      "label": "Threads",
+      "icon": "ic_svc_threads",
+      "web_url": "https://www.threads.com/",
+      "allowed_hosts": [
+        "threads.com",
+        "threads.net",
+        "instagram.com"
+      ],
+      "android_package": "com.instagram.barcelona"
+    },
+    {
+      "id": "x",
+      "label": "X (Twitter)",
+      "icon": "ic_svc_x",
+      "web_url": "https://x.com/",
+      "allowed_hosts": [
+        "x.com",
+        "twitter.com"
+      ],
+      "android_package": "com.twitter.android"
+    },
+    {
+      "id": "whatsapp",
+      "label": "WhatsApp",
+      "icon": "ic_svc_whatsapp",
+      "web_url": "https://web.whatsapp.com/",
+      "allowed_hosts": [
+        "whatsapp.com"
+      ],
+      "android_package": "com.whatsapp"
+    },
+    {
+      "id": "telegram",
+      "label": "Telegram",
+      "icon": "ic_svc_telegram",
+      "web_url": "https://web.telegram.org/",
+      "allowed_hosts": [
+        "telegram.org",
+        "t.me"
+      ],
+      "android_package": "org.telegram.messenger"
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "icon": "ic_svc_youtube",
+      "web_url": "https://m.youtube.com/",
+      "allowed_hosts": [
+        "youtube.com",
+        "youtu.be"
+      ],
+      "android_package": "com.google.android.youtube"
+    },
+    {
+      "id": "snapchat",
+      "label": "Snapchat",
+      "icon": "ic_svc_snapchat",
+      "web_url": "https://web.snapchat.com/",
+      "allowed_hosts": [
+        "snapchat.com"
+      ],
+      "android_package": "com.snapchat.android"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "icon": "ic_svc_linkedin",
+      "web_url": "https://www.linkedin.com/",
+      "allowed_hosts": [
+        "linkedin.com"
+      ],
+      "android_package": "com.linkedin.android"
+    },
+    {
+      "id": "reddit",
+      "label": "Reddit",
+      "icon": "ic_svc_reddit",
+      "web_url": "https://www.reddit.com/",
+      "allowed_hosts": [
+        "reddit.com"
+      ],
+      "android_package": "com.reddit.frontpage"
+    },
+    {
+      "id": "pinterest",
+      "label": "Pinterest",
+      "icon": "ic_svc_pinterest",
+      "web_url": "https://www.pinterest.com/",
+      "allowed_hosts": [
+        "pinterest.com"
+      ],
+      "android_package": "com.pinterest"
+    },
+    {
+      "id": "discord",
+      "label": "Discord",
+      "icon": "ic_svc_discord",
+      "web_url": "https://discord.com/app",
+      "allowed_hosts": [
+        "discord.com"
+      ],
+      "android_package": "com.discord"
+    },
+    {
+      "id": "tumblr",
+      "label": "Tumblr",
+      "icon": "ic_svc_tumblr",
+      "web_url": "https://www.tumblr.com/",
+      "allowed_hosts": [
+        "tumblr.com"
+      ],
+      "android_package": "com.tumblr"
+    },
+    {
+      "id": "twitch",
+      "label": "Twitch",
+      "icon": "ic_svc_twitch",
+      "web_url": "https://m.twitch.tv/",
+      "allowed_hosts": [
+        "twitch.tv"
+      ],
+      "android_package": "tv.twitch.android.app"
+    },
+    {
+      "id": "bluesky",
+      "label": "Bluesky",
+      "icon": "ic_svc_bluesky",
+      "web_url": "https://bsky.app/",
+      "allowed_hosts": [
+        "bsky.app"
+      ],
+      "android_package": "xyz.blueskyweb.app"
+    }
+  ]
+}
