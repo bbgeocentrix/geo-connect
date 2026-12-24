@@ -1,1 +1,1 @@
-
+"use strict";(()=>{var o=["#mobile_interstitial",".smart-app-banner",".app-banner","[id*='app-banner']","a[href*='play.google.com/store']","a[href*='apps.apple.com']","a[href*='itunes.apple.com']"],n=window;if(!n.__geo){n.__geo=!0;let e=document.createElement("style");e.textContent=o.join(",")+"{display:none!important}",document.documentElement.appendChild(e)}})();
