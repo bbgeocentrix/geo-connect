@@ -1,1 +1,47 @@
-
+name: Build & Release Universal APK
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 tools/generate_repository.py
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Build TypeScript
+        working-directory: ts
+        run: npm ci && npx tsc --noEmit -p tsconfig.json && npm run build
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.13" }
+      - name: Restore signing key (optional secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Build APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --stacktrace
+      - run: mkdir dist && cp app/build/outputs/apk/release/app-release.apk dist/GEO-CONNECT-universal.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: GEO-CONNECT-universal, path: dist/*.apk }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v3.1.1-build{0}', github.run_number) }}
+          files: dist/GEO-CONNECT-universal.apk
+          body: "Universal APK (armeabi-v7a, arm64-v8a, x86, x86_64). Android 10+."
