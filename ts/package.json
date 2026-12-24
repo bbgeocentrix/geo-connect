@@ -1,0 +1,13 @@
+{
+  "name": "geoconnect-webview-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TypeScript source for GeoConnect's injected WebView cleanup script. Compiled output is committed to app/src/main/res/raw/webview_inject.js so the Android build needs no Node toolchain.",
+  "scripts": {
+    "build": "esbuild webview_inject.ts --bundle --minify --target=es2017 --outfile=../app/src/main/res/raw/webview_inject.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.5",
+    "typescript": "^5.9.3"
+  }
+}
