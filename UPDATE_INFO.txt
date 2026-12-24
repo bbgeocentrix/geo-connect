@@ -1,0 +1,21 @@
+GEO-CONNECT v3.1.1 (versionCode 5) — GEOCENTRIX-LK | Owner: BIG BOSS
+
+EN
+- Social media links open in the app; all other links open in your web browser
+- Up to 4 tabs per service (same login), reload and share buttons
+- Loading, tab, card and page animations
+- Back button fixed; close and exit dialogs
+- Pages pause in the background
+- Android 10+, universal APK, app lock, settings, no third-party libraries
+
+SI
+- Social media links app එකේ open වේ; අනිත් links web browser එකේ open වේ
+- සේවාවකට tabs 4ක් දක්වා (එකම login)
+- Loading සහ animations අලුතින්
+- Back button හදා ඇත; close / exit dialogs
+- Background එකේදී pages නවතී
+
+NOTES / සටහන්
+- Google sign-in and some sites may refuse in-app browsers.
+- blob: downloads (some chat files) are not supported.
+- Without a keystore the APK is debug-signed: uninstall the old one first.
