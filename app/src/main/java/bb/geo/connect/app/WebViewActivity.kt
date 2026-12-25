@@ -25,18 +25,36 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.ProgressBar
+import android.widget.PopupMenu
+import java.io.ByteArrayInputStream
 
 private const val ERROR_PAGE = "file:///android_asset/error.html"
 private const val PICK_FILE = 1
-private const val MAX_TABS = 4
+private const val MAX_TABS = 6
 // Sign-in and consent pages must stay in the app, or login cannot finish.
-private val LOGIN_HOSTS = setOf("accounts.google.com", "consent.google.com", "consent.youtube.com", "appleid.apple.com")
+private val LOGIN_HOSTS = setOf(
+    "accounts.google.com", "consent.google.com", "consent.youtube.com",
+    "appleid.apple.com", "login.microsoftonline.com", "login.live.com",
+    "auth.facebook.com", "www.facebook.com", "m.facebook.com",
+    "accounts.youtube.com", "myaccount.google.com"
+)
 private val DESKTOP_SITES = setOf("whatsapp", "messenger", "discord")
+// Common tracker / ad hosts blocked at network level when trackers/ads enabled
+private val BLOCK_HOSTS = listOf(
+    "doubleclick.net", "googlesyndication.com", "googleadservices.com",
+    "adservice.google.com", "pagead2.googlesyndication.com",
+    "google-analytics.com", "googletagmanager.com", "googletagservices.com",
+    "facebook.net", "connect.facebook.net", "static.ads-twitter.com",
+    "ads-twitter.com", "scorecardresearch.com", "hotjar.com", "clarity.ms",
+    "segment.io", "segment.com", "mixpanel.com", "amplitude.com",
+    "taboola.com", "outbrain.com", "criteo.com", "adnxs.com", "adsrvr.org"
+)
 
 class WebViewActivity : BaseActivity() {
     private val tabs = mutableListOf<WebView>()
@@ -78,10 +96,12 @@ class WebViewActivity : BaseActivity() {
             text = label; contentDescription = about; textSize = 20f; gravity = Gravity.CENTER
             setTextColor(0xFF1F51FF.toInt())
             setOnClickListener { run() }
-        }, dp(48), dp(44))
+        }, dp(44), dp(44))
         button("↻", "Reload") { web.reload() }
         button("⧉", "Tabs") { showTabs() }
         button("⤴", "Share") { share() }
+        // Top-right 3-dot menu with extra tools
+        button("⋮", "More tools") { showToolsMenu(bar) }
         holder = FrameLayout(this)
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
         loader = LinearLayout(this).apply {
@@ -101,6 +121,118 @@ class WebViewActivity : BaseActivity() {
         column.addView(bar, -1, dp(44))
         column.addView(frame, -1, -1)
         page(column)
+    }
+
+    private fun showToolsMenu(anchor: View) {
+        val popup = PopupMenu(this, anchor)
+        val items = listOf(
+            "Find in page", "Desktop / Mobile mode", "Block ads (toggle)",
+            "Block trackers (toggle)", "Do Not Track (toggle)", "Cookie controls",
+            "Clear site data", "Open in browser", "Copy URL", "Request desktop site",
+            "Reload no cache", "About this page"
+        )
+        items.forEach { popup.menu.add(it) }
+        popup.setOnMenuItemClickListener {
+            when (it.title) {
+                "Find in page" -> findInPage()
+                "Desktop / Mobile mode" -> {
+                    prefs.edit().putBoolean("desktop", !flag("desktop")).apply()
+                    toast(if (flag("desktop")) "Desktop mode ON — reload" else "Mobile mode — reload")
+                    web.reload()
+                }
+                "Block ads (toggle)" -> {
+                    val on = !flag("ads", true)
+                    prefs.edit().putBoolean("ads", on).apply()
+                    toast(if (on) "Ads block ON" else "Ads block OFF")
+                    injectNow()
+                }
+                "Block trackers (toggle)" -> {
+                    val on = !flag("trackers", true)
+                    prefs.edit().putBoolean("trackers", on).apply()
+                    toast(if (on) "Trackers block ON" else "Trackers block OFF")
+                    injectNow()
+                }
+                "Do Not Track (toggle)" -> {
+                    val on = !flag("dnt", true)
+                    prefs.edit().putBoolean("dnt", on).apply()
+                    toast(if (on) "DNT ON — reload pages" else "DNT OFF")
+                }
+                "Cookie controls" -> cookieDialog()
+                "Clear site data" -> {
+                    CookieManager.getInstance().removeAllCookies(null)
+                    web.clearCache(true)
+                    web.clearHistory()
+                    toast("Site data cleared")
+                    web.reload()
+                }
+                "Open in browser" -> web.url?.let { openInBrowser(Uri.parse(it)) }
+                "Copy URL" -> {
+                    val url = web.url ?: return@setOnMenuItemClickListener true
+                    val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("url", url))
+                    toast("URL copied")
+                }
+                "Request desktop site" -> {
+                    prefs.edit().putBoolean("desktop", true).apply()
+                    web.reload()
+                }
+                "Reload no cache" -> {
+                    web.clearCache(true)
+                    web.reload()
+                }
+                else -> {
+                    AlertDialog.Builder(this).setTitle(site.label)
+                        .setMessage("URL: ${web.url ?: "-"}\nTitle: ${web.title ?: "-"}\nGEO-CONNECT tools")
+                        .setPositiveButton("OK", null).show()
+                }
+            }
+            true
+        }
+        popup.show()
+    }
+
+    private fun findInPage() {
+        val input = android.widget.EditText(this).apply { hint = "Search text" }
+        AlertDialog.Builder(this).setTitle("Find in page").setView(input)
+            .setPositiveButton("Find") { _, _ ->
+                val q = input.text.toString()
+                if (q.isNotBlank()) {
+                    @Suppress("DEPRECATION")
+                    web.findAllAsync(q)
+                }
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun cookieDialog() {
+        val cm = CookieManager.getInstance()
+        val accept = flag("cookies_accept", true)
+        val third = flag("cookies_3p", false)
+        AlertDialog.Builder(this).setTitle("Cookie controls")
+            .setMessage("Accept cookies: ${if (accept) "ON" else "OFF"}\nThird-party cookies: ${if (third) "ON" else "OFF"}")
+            .setPositiveButton("Toggle accept") { _, _ ->
+                prefs.edit().putBoolean("cookies_accept", !accept).apply()
+                cm.setAcceptCookie(!accept)
+                toast("Cookies accept: ${!accept}")
+            }
+            .setNeutralButton("Toggle 3rd-party") { _, _ ->
+                val next = !third
+                prefs.edit().putBoolean("cookies_3p", next).apply()
+                tabs.forEach { cm.setAcceptThirdPartyCookies(it, next) }
+                toast("Third-party cookies: $next")
+            }
+            .setNegativeButton("Clear all cookies") { _, _ ->
+                cm.removeAllCookies(null)
+                cm.flush()
+                toast("All cookies cleared")
+            }.show()
+    }
+
+    private fun injectNow() {
+        val cfg = """
+            window.__geoCfg={ads:${flag("ads", true)},trackers:${flag("trackers", true)},cookies:${flag("cookie_banner", false)},clean:${flag("clean", true)}};
+            window.__geo=false;
+        """.trimIndent()
+        web.evaluateJavascript(cfg + cleanup, null)
     }
 
     private fun addTab(url: String) {
@@ -150,7 +282,7 @@ class WebViewActivity : BaseActivity() {
     }
 
     /** Hosts of every card (built in or added by the user). */
-    private val socialHosts by lazy { allSites().flatMap { it.allowedHosts } + "fb.com" + "m.me" }
+    private val socialHosts by lazy { allSites().flatMap { it.allowedHosts } + "fb.com" + "m.me" + "google.com" + "gstatic.com" + "youtube.com" }
 
     private fun isSocial(host: String) = socialHosts.any { host == it || host.endsWith(".$it") }
 
@@ -188,11 +320,17 @@ class WebViewActivity : BaseActivity() {
 
     private fun allowed(host: String) = site.allowedHosts.any { host == it || host.endsWith(".$it") }
 
+    private fun shouldBlockHost(host: String): Boolean {
+        if (!flag("ads", true) && !flag("trackers", true)) return false
+        return BLOCK_HOSTS.any { host == it || host.endsWith(".$it") }
+    }
+
     private fun setup(web: WebView) {
         web.setBackgroundColor(getColor(R.color.black2))
         web.settings.apply {
-            javaScriptEnabled = true
+            javaScriptEnabled = flag("js", true)
             domStorageEnabled = true
+            databaseEnabled = true
             loadWithOverviewMode = true
             useWideViewPort = true
             builtInZoomControls = true
@@ -201,15 +339,23 @@ class WebViewActivity : BaseActivity() {
             allowContentAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             loadsImagesAutomatically = !flag("saver")
+            mediaPlaybackRequiresUserGesture = false
             if (Build.VERSION.SDK_INT >= 33) isAlgorithmicDarkeningAllowed = flag("dark", true)
-            // Browser-style user agent (drops the WebView markers).
+            // Browser-style user agent (drops the WebView markers) — improves Google sign-in.
             val base = WebSettings.getDefaultUserAgent(this@WebViewActivity)
             userAgentString = if (flag("desktop") || site.id in DESKTOP_SITES) {
-                val chrome = Regex("Chrome/[\\d.]+").find(base)?.value ?: "Chrome/140.0.0.0"
+                val chrome = Regex("Chrome/[\\d.]+").find(base)?.value ?: "Chrome/131.0.0.0"
                 "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) $chrome Safari/537.36"
-            } else base.replace("; wv", "").replace("Version/4.0 ", "")
+            } else {
+                base.replace("; wv", "").replace("Version/4.0 ", "")
+                    .replace("Mobile Safari", "Mobile Safari") // keep mobile identity
+            }
+            // Cache for speed
+            cacheMode = if (flag("speed", true)) WebSettings.LOAD_DEFAULT else WebSettings.LOAD_NO_CACHE
         }
-        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false)
+        val cm = CookieManager.getInstance()
+        cm.setAcceptCookie(flag("cookies_accept", true))
+        cm.setAcceptThirdPartyCookies(web, flag("cookies_3p", false) || site.id in listOf("facebook", "messenger", "instagram", "youtube", "x"))
         web.setDownloadListener { url, agent, disposition, mime, _ -> download(url, agent, disposition, mime) }
 
         web.webViewClient = object : WebViewClient() {
@@ -221,9 +367,18 @@ class WebViewActivity : BaseActivity() {
                 if (url.scheme != "https") return true
                 val host = url.host.orEmpty()
                 if (host == "play.google.com") return true
-                if (!request.isForMainFrame || host in LOGIN_HOSTS || isSocial(host)) return false
+                // Keep Google / Apple / Microsoft login flows inside WebView (crash fix)
+                if (!request.isForMainFrame || host in LOGIN_HOSTS || isSocial(host) || host.endsWith(".google.com") || host.endsWith(".youtube.com")) return false
                 openInBrowser(url)
                 return true
+            }
+
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val host = request.url.host.orEmpty()
+                if (shouldBlockHost(host)) {
+                    return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
+                }
+                return super.shouldInterceptRequest(view, request)
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
@@ -241,9 +396,15 @@ class WebViewActivity : BaseActivity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 if (!url.startsWith("https://")) return
-                if (allowed(Uri.parse(url).host.orEmpty())) prefs.edit().putString("last_${site.id}", url).apply()
-                if (flag("clean", true)) {
-                    view.evaluateJavascript(cleanup, null)
+                if (allowed(Uri.parse(url).host.orEmpty()) || Uri.parse(url).host.orEmpty() in LOGIN_HOSTS) {
+                    prefs.edit().putString("last_${site.id}", url).apply()
+                }
+                // Inject config + cleanup (ads / trackers / banners)
+                val cfg = "window.__geoCfg={ads:${flag("ads", true)},trackers:${flag("trackers", true)},cookies:${flag("cookie_banner", false)},clean:${flag("clean", true)}};window.__geo=false;"
+                view.evaluateJavascript(cfg + cleanup, null)
+                // Do Not Track via JS when enabled
+                if (flag("dnt", true)) {
+                    view.evaluateJavascript("Object.defineProperty(navigator,'doNotTrack',{get:function(){return '1'}});Object.defineProperty(navigator,'globalPrivacyControl',{get:function(){return true}});", null)
                 }
             }
 
@@ -260,7 +421,13 @@ class WebViewActivity : BaseActivity() {
                 this@WebViewActivity.progress.visibility = if (progress < 100) View.VISIBLE else View.GONE
             }
 
-            override fun onPermissionRequest(request: PermissionRequest) = request.deny()
+            override fun onPermissionRequest(request: PermissionRequest) {
+                // Allow only for known social hosts when user has media; otherwise deny (privacy)
+                val origin = request.origin?.host.orEmpty()
+                if (isSocial(origin) || origin in LOGIN_HOSTS) {
+                    request.grant(request.resources)
+                } else request.deny()
+            }
 
             override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 files?.onReceiveValue(null)

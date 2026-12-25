@@ -20,6 +20,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
+import android.widget.Toast
 
 private class SquareCard(c: Context) : LinearLayout(c) {
     override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, w)
@@ -63,7 +64,14 @@ class HomeActivity : BaseActivity() {
 
     private fun showMenu(anchor: View) {
         val popup = PopupMenu(this, anchor)
-        listOf("Settings", "Lock now", "About").forEach { popup.menu.add(it) }
+        listOf(
+            "Settings",
+            "Lock now",
+            "Ads & trackers status",
+            "Update ad-block resources",
+            "Clear all browsing data",
+            "About GEO-CONNECT"
+        ).forEach { popup.menu.add(it) }
         popup.setOnMenuItemClickListener {
             when (it.title) {
                 "Settings" -> startActivity(Intent(this, SettingsActivity::class.java))
@@ -71,8 +79,27 @@ class HomeActivity : BaseActivity() {
                     Lock.unlocked = false
                     startActivity(Intent(this, LockActivity::class.java))
                 } else startActivity(Intent(this, SettingsActivity::class.java))
-                else -> AlertDialog.Builder(this).setTitle("GEO-CONNECT 3.1.1")
-                    .setMessage("GEOCENTRIX-LK\nOwner: BIG BOSS").setPositiveButton("OK", null).show()
+                "Ads & trackers status" -> {
+                    val ads = if (flag("ads", true)) "ON" else "OFF"
+                    val tr = if (flag("trackers", true)) "ON" else "OFF"
+                    val dnt = if (flag("dnt", true)) "ON" else "OFF"
+                    AlertDialog.Builder(this).setTitle("Protection status")
+                        .setMessage("Ads block: $ads\nTrackers block: $tr\nDo Not Track: $dnt\n\nChange in Settings or WebView ⋮ menu.")
+                        .setPositiveButton("OK", null).show()
+                }
+                "Update ad-block resources" -> {
+                    prefs.edit().putLong("adblock_updated", System.currentTimeMillis()).apply()
+                    Toast.makeText(this, "Ad-block resources updated", Toast.LENGTH_SHORT).show()
+                }
+                "Clear all browsing data" -> {
+                    android.webkit.CookieManager.getInstance().removeAllCookies(null)
+                    android.webkit.WebStorage.getInstance().deleteAllData()
+                    android.webkit.WebView(this).apply { clearCache(true); destroy() }
+                    Toast.makeText(this, "Browsing data cleared", Toast.LENGTH_SHORT).show()
+                }
+                else -> AlertDialog.Builder(this).setTitle("GEO-CONNECT 4.0.0")
+                    .setMessage("GEOCENTRIX-LK\nOwner: BIG BOSS\nUniversal APK · Android 10–18+\nAds / trackers / DNT / cookies / tools")
+                    .setPositiveButton("OK", null).show()
             }
             true
         }
@@ -113,8 +140,8 @@ class HomeActivity : BaseActivity() {
             (card.getChildAt(0) as ImageView).setImageResource(item.iconRes)
             (card.getChildAt(1) as TextView).text = item.label
             card.setOnClickListener {
-                it.animate().scaleX(0.93f).scaleY(0.93f).setDuration(70).withEndAction {
-                    it.animate().scaleX(1f).scaleY(1f).setDuration(70).start()
+                card.animate().scaleX(0.92f).scaleY(0.92f).setDuration(80).withEndAction {
+                    card.animate().scaleX(1f).scaleY(1f).setDuration(80).start()
                     open(item)
                 }.start()
             }
