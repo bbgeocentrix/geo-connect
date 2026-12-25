@@ -1,21 +1,28 @@
-GEO-CONNECT v3.1.1 (versionCode 5) — GEOCENTRIX-LK | Owner: BIG BOSS
+GEO-CONNECT v4.0.0 (versionCode 6) — GEOCENTRIX-LK | Owner: BIG BOSS
 
 EN
 - Social media links open in the app; all other links open in your web browser
-- Up to 4 tabs per service (same login), reload and share buttons
-- Loading, tab, card and page animations
-- Back button fixed; close and exit dialogs
-- Pages pause in the background
-- Android 10+, universal APK, app lock, settings, no third-party libraries
+- Up to 6 tabs per service (same login), reload, share, and full ⋮ tools menu
+- Ads block + trackers block (CSS inject + host network block) with “Update ad-block resources”
+- Do Not Track (DNT) + Global Privacy Control via JS
+- Cookie controls (accept / third-party / clear) + hide cookie banners option
+- JavaScript toggle, speed mode (cache), desktop mode, data saver, dark pages
+- Google / Apple / Microsoft sign-in crash fix (login hosts stay in-app, better UA)
+- Loading, tab, card and page animations; back button fixed; close and exit dialogs
+- Pages pause in the background; Android 10–18+, universal APK (all ABIs)
+- App lock (PIN / password / biometric), settings, no third-party libraries
 
 SI
 - Social media links app එකේ open වේ; අනිත් links web browser එකේ open වේ
-- සේවාවකට tabs 4ක් දක්වා (එකම login)
-- Loading සහ animations අලුතින්
-- Back button හදා ඇත; close / exit dialogs
+- සේවාවකට tabs 6ක් දක්වා (එකම login) + ⋮ tools menu
+- Ads block + trackers block + DNT + cookie controls
+- Google sign-in crash fix
+- Loading සහ animations; Back button හදා ඇත
 - Background එකේදී pages නවතී
+- Android 10–18+ universal APK
 
 NOTES / සටහන්
-- Google sign-in and some sites may refuse in-app browsers.
+- Google sign-in and some sites may still refuse pure in-app browsers on rare cases.
 - blob: downloads (some chat files) are not supported.
 - Without a keystore the APK is debug-signed: uninstall the old one first.
+- Ad-block list is built-in (selectors + host block); “Update” refreshes apply time stamp.
