@@ -12,8 +12,12 @@ android {
         applicationId = "bb.geo.connect.app"
         minSdk = 29 // Android 10
         targetSdk = 36
-        versionCode = 5
-        versionName = "3.1.1"
+        versionCode = 6
+        versionName = "4.0.0"
+        // Universal APK: all ABIs in one file
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+        }
     }
     val keystore = System.getenv("KEYSTORE_FILE")
     signingConfigs {
@@ -32,9 +36,20 @@ android {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
+    // Single universal APK (no ABI splits)
+    splits {
+        abi {
+            isEnable = false
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
     }
 }
 
