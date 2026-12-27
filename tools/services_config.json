@@ -5,10 +5,7 @@
       "label": "Facebook",
       "icon": "ic_svc_facebook",
       "web_url": "https://m.facebook.com/",
-      "allowed_hosts": [
-        "facebook.com",
-        "fbcdn.net"
-      ],
+      "allowed_hosts": ["facebook.com", "fbcdn.net"],
       "android_package": "com.facebook.katana"
     },
     {
@@ -16,11 +13,7 @@
       "label": "Messenger",
       "icon": "ic_svc_messenger",
       "web_url": "https://www.messenger.com/",
-      "allowed_hosts": [
-        "messenger.com",
-        "facebook.com",
-        "fbcdn.net"
-      ],
+      "allowed_hosts": ["messenger.com", "facebook.com", "fbcdn.net"],
       "android_package": "com.facebook.orca"
     },
     {
@@ -28,11 +21,7 @@
       "label": "Instagram",
       "icon": "ic_svc_instagram",
       "web_url": "https://www.instagram.com/",
-      "allowed_hosts": [
-        "instagram.com",
-        "cdninstagram.com",
-        "facebook.com"
-      ],
+      "allowed_hosts": ["instagram.com", "cdninstagram.com", "facebook.com"],
       "android_package": "com.instagram.android"
     },
     {
@@ -40,9 +29,7 @@
       "label": "TikTok",
       "icon": "ic_svc_tiktok",
       "web_url": "https://www.tiktok.com/",
-      "allowed_hosts": [
-        "tiktok.com"
-      ],
+      "allowed_hosts": ["tiktok.com"],
       "android_package": "com.zhiliaoapp.musically"
     },
     {
@@ -50,11 +37,7 @@
       "label": "Threads",
       "icon": "ic_svc_threads",
       "web_url": "https://www.threads.com/",
-      "allowed_hosts": [
-        "threads.com",
-        "threads.net",
-        "instagram.com"
-      ],
+      "allowed_hosts": ["threads.com", "threads.net", "instagram.com"],
       "android_package": "com.instagram.barcelona"
     },
     {
@@ -62,10 +45,7 @@
       "label": "X (Twitter)",
       "icon": "ic_svc_x",
       "web_url": "https://x.com/",
-      "allowed_hosts": [
-        "x.com",
-        "twitter.com"
-      ],
+      "allowed_hosts": ["x.com", "twitter.com"],
       "android_package": "com.twitter.android"
     },
     {
@@ -73,9 +53,7 @@
       "label": "WhatsApp",
       "icon": "ic_svc_whatsapp",
       "web_url": "https://web.whatsapp.com/",
-      "allowed_hosts": [
-        "whatsapp.com"
-      ],
+      "allowed_hosts": ["whatsapp.com"],
       "android_package": "com.whatsapp"
     },
     {
@@ -83,10 +61,7 @@
       "label": "Telegram",
       "icon": "ic_svc_telegram",
       "web_url": "https://web.telegram.org/",
-      "allowed_hosts": [
-        "telegram.org",
-        "t.me"
-      ],
+      "allowed_hosts": ["telegram.org", "t.me"],
       "android_package": "org.telegram.messenger"
     },
     {
@@ -94,10 +69,7 @@
       "label": "YouTube",
       "icon": "ic_svc_youtube",
       "web_url": "https://m.youtube.com/",
-      "allowed_hosts": [
-        "youtube.com",
-        "youtu.be"
-      ],
+      "allowed_hosts": ["youtube.com", "youtu.be"],
       "android_package": "com.google.android.youtube"
     },
     {
@@ -105,9 +77,7 @@
       "label": "Snapchat",
       "icon": "ic_svc_snapchat",
       "web_url": "https://web.snapchat.com/",
-      "allowed_hosts": [
-        "snapchat.com"
-      ],
+      "allowed_hosts": ["snapchat.com"],
       "android_package": "com.snapchat.android"
     },
     {
@@ -115,9 +85,7 @@
       "label": "LinkedIn",
       "icon": "ic_svc_linkedin",
       "web_url": "https://www.linkedin.com/",
-      "allowed_hosts": [
-        "linkedin.com"
-      ],
+      "allowed_hosts": ["linkedin.com"],
       "android_package": "com.linkedin.android"
     },
     {
@@ -125,9 +93,7 @@
       "label": "Reddit",
       "icon": "ic_svc_reddit",
       "web_url": "https://www.reddit.com/",
-      "allowed_hosts": [
-        "reddit.com"
-      ],
+      "allowed_hosts": ["reddit.com"],
       "android_package": "com.reddit.frontpage"
     },
     {
@@ -135,9 +101,7 @@
       "label": "Pinterest",
       "icon": "ic_svc_pinterest",
       "web_url": "https://www.pinterest.com/",
-      "allowed_hosts": [
-        "pinterest.com"
-      ],
+      "allowed_hosts": ["pinterest.com"],
       "android_package": "com.pinterest"
     },
     {
@@ -145,9 +109,7 @@
       "label": "Discord",
       "icon": "ic_svc_discord",
       "web_url": "https://discord.com/app",
-      "allowed_hosts": [
-        "discord.com"
-      ],
+      "allowed_hosts": ["discord.com"],
       "android_package": "com.discord"
     },
     {
@@ -155,9 +117,7 @@
       "label": "Tumblr",
       "icon": "ic_svc_tumblr",
       "web_url": "https://www.tumblr.com/",
-      "allowed_hosts": [
-        "tumblr.com"
-      ],
+      "allowed_hosts": ["tumblr.com"],
       "android_package": "com.tumblr"
     },
     {
@@ -165,9 +125,7 @@
       "label": "Twitch",
       "icon": "ic_svc_twitch",
       "web_url": "https://m.twitch.tv/",
-      "allowed_hosts": [
-        "twitch.tv"
-      ],
+      "allowed_hosts": ["twitch.tv"],
       "android_package": "tv.twitch.android.app"
     },
     {
@@ -175,10 +133,88 @@
       "label": "Bluesky",
       "icon": "ic_svc_bluesky",
       "web_url": "https://bsky.app/",
-      "allowed_hosts": [
-        "bsky.app"
-      ],
+      "allowed_hosts": ["bsky.app"],
       "android_package": "xyz.blueskyweb.app"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "icon": "ic_svc_github",
+      "web_url": "https://github.com/",
+      "allowed_hosts": ["github.com", "githubusercontent.com"],
+      "android_package": "com.github.android"
+    },
+    {
+      "id": "gitlab",
+      "label": "GitLab",
+      "icon": "ic_svc_gitlab",
+      "web_url": "https://gitlab.com/",
+      "allowed_hosts": ["gitlab.com"],
+      "android_package": "com.gitlab.app"
+    },
+    {
+      "id": "mastodon",
+      "label": "Mastodon",
+      "icon": "ic_svc_mastodon",
+      "web_url": "https://mastodon.social/",
+      "allowed_hosts": ["mastodon.social", "mastodon.online"],
+      "android_package": "org.joinmastodon.android"
+    },
+    {
+      "id": "signal",
+      "label": "Signal",
+      "icon": "ic_svc_signal",
+      "web_url": "https://signal.org/",
+      "allowed_hosts": ["signal.org"],
+      "android_package": "org.thoughtcrime.securesms"
+    },
+    {
+      "id": "viber",
+      "label": "Viber",
+      "icon": "ic_svc_viber",
+      "web_url": "https://www.viber.com/",
+      "allowed_hosts": ["viber.com"],
+      "android_package": "com.viber.voip"
+    },
+    {
+      "id": "medium",
+      "label": "Medium",
+      "icon": "ic_svc_medium",
+      "web_url": "https://medium.com/",
+      "allowed_hosts": ["medium.com"],
+      "android_package": "com.medium.reader"
+    },
+    {
+      "id": "spotify",
+      "label": "Spotify",
+      "icon": "ic_svc_spotify",
+      "web_url": "https://open.spotify.com/",
+      "allowed_hosts": ["spotify.com"],
+      "android_package": "com.spotify.music"
+    },
+    {
+      "id": "quora",
+      "label": "Quora",
+      "icon": "ic_svc_quora",
+      "web_url": "https://www.quora.com/",
+      "allowed_hosts": ["quora.com"],
+      "android_package": "com.quora.android"
+    },
+    {
+      "id": "behance",
+      "label": "Behance",
+      "icon": "ic_svc_behance",
+      "web_url": "https://www.behance.net/",
+      "allowed_hosts": ["behance.net"],
+      "android_package": "com.behance.behance"
+    },
+    {
+      "id": "dribbble",
+      "label": "Dribbble",
+      "icon": "ic_svc_dribbble",
+      "web_url": "https://dribbble.com/",
+      "allowed_hosts": ["dribbble.com"],
+      "android_package": "com.dribbble.dribbble"
     }
   ]
 }
