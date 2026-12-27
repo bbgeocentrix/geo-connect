@@ -1,27 +1,47 @@
 package bb.geo.connect.app
 
-import android.app.AlertDialog
-import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
-import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
-import android.widget.Toast
 
 class SettingsActivity : BaseActivity() {
     private lateinit var list: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(16)) }
-        page(ScrollView(this).apply { addView(list) })
+        list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(24))
+            setBackgroundColor(Ui.BG)
+        }
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(Ui.BG)
+            addView(list)
+        }
+        // top title bar
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.BG) }
+        val bar = LinearLayout(this).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(14), dp(12), dp(12))
+            setBackgroundColor(Ui.SURFACE)
+        }
+        bar.addView(TextView(this).apply {
+            text = "←  Settings"
+            textSize = 18f
+            setTextColor(Ui.TEXT)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setOnClickListener { finish() }
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(bar)
+        root.addView(android.view.View(this).apply { setBackgroundColor(Ui.STROKE_DIM) }, -1, 1)
+        root.addView(scroll, -1, -1)
+        page(root)
         build()
     }
 
@@ -38,8 +58,14 @@ class SettingsActivity : BaseActivity() {
         action("Auto-lock delay") {
             val names = arrayOf("Immediately", "30 seconds", "5 minutes", "15 minutes")
             val values = longArrayOf(0, 30_000, 300_000, 900_000)
-            AlertDialog.Builder(this).setItems(names) { _, i -> prefs.edit().putLong("timeout", values[i]).apply() }.show()
+            modernDialog().setItems(names) { _, i -> prefs.edit().putLong("timeout", values[i]).apply() }.show()
         }
+
+        header("Theme 🎨")
+        toggle("Follow system theme", "theme_system", true)
+        toggle("Dark theme (when not following)", "theme_dark", true)
+        toggle("Text color breathe / fade", "anim_text", true)
+        toggle("Typewriter titles", "anim_type", true)
 
         header("Browsing 🌐")
         toggle("JavaScript enabled", "js", true)
@@ -48,6 +74,40 @@ class SettingsActivity : BaseActivity() {
         toggle("Dark web pages (Android 13+)", "dark", true)
         toggle("Desktop mode (default)", "desktop", false)
         toggle("Speed mode (use cache)", "speed", true)
+        toggle("Open unknown links in browser", "external_links", true)
+        toggle("Media needs tap to play", "media_gesture", true)
+        toggle("Safe Browsing", "safe_browsing", true)
+        action("Text size (zoom %)") {
+            val sizes = arrayOf("75%", "90%", "100%", "110%", "125%", "150%")
+            val values = intArrayOf(75, 90, 100, 110, 125, 150)
+            modernDialog().setTitle("Text zoom")
+                .setItems(sizes) { _, i -> prefs.edit().putInt("text_zoom", values[i]).apply(); toast("Zoom ${sizes[i]} — reopen pages") }
+                .show()
+        }
+
+        header("Login & Captcha 🔑")
+        toggle("Login-safe mode (fix captcha / Google)", "login_safe", true)
+        toggle("Allow third-party cookies (needed for Google)", "cookies_3p", true)
+        toggle("Accept cookies", "cookies_accept", true)
+        toggle("Allow geolocation for login flows", "geo_allow", false)
+        action("Tip: Google login") {
+            modernDialog().setTitle("Google login tip")
+                .setMessage("Keep Login-safe ON and third-party cookies ON.\nIf captcha still fails: turn Ads block OFF temporarily, or open the site in an external browser from ⋮ menu.")
+                .setPositiveButton("OK", null).show()
+        }
+
+        header("Block lists 📋")
+        action("Download ads list (URL)") { downloadList(true) }
+        action("Download trackers list (URL)") { downloadList(false) }
+        action("Edit custom ads hosts") { editList(true) }
+        action("Edit custom tracker hosts") { editList(false) }
+        action("Clear custom ads list") { BlockList.clearCustom(this, true); toast("Cleared") }
+        action("Clear custom trackers list") { BlockList.clearCustom(this, false); toast("Cleared") }
+        action("Show list sizes") {
+            modernDialog().setTitle("Block lists")
+                .setMessage("Ads built-in: ${BlockList.BUILTIN_ADS.size}\nAds custom: ${BlockList.customAds(this).size}\nTrackers built-in: ${BlockList.BUILTIN_TRACKERS.size}\nTrackers custom: ${BlockList.customTrackers(this).size}")
+                .setPositiveButton("OK", null).show()
+        }
 
         header("Ads & Privacy 🛡️")
         toggle("Block ads", "ads", true)
@@ -55,23 +115,23 @@ class SettingsActivity : BaseActivity() {
         toggle("Do Not Track (DNT)", "dnt", true)
         toggle("Hide cookie consent banners", "cookie_banner", false)
         action("Update ad-block resources") {
-            // Re-inject on next page load; resources are built-in + network host list
             prefs.edit().putLong("adblock_updated", System.currentTimeMillis()).apply()
-            toast("Ad-block list refreshed (built-in + host block). Open a page to apply.")
+            toast("Ad-block list refreshed. Open a page to apply.")
         }
-        toggle("Accept cookies", "cookies_accept", true)
-        toggle("Allow third-party cookies", "cookies_3p", false)
 
         header("Cards 🧩")
         action("Show / hide cards") { chooseCards() }
         action("Add a website") { addSite() }
+        action("Reset card order") {
+            prefs.edit().remove("order").apply(); toast("Order reset")
+        }
         if (customSites().isNotEmpty()) action("Remove added websites") {
-            prefs.edit().remove("custom").apply(); build()
+            prefs.edit().remove("custom").apply(); build(); toast("Custom sites cleared")
         }
 
         header("Privacy 🧹")
         action("Sign out everywhere & clear data") {
-            AlertDialog.Builder(this).setMessage("Clear all cookies, site data and cache?")
+            modernDialog().setMessage("Clear all cookies, site data and cache?")
                 .setPositiveButton("Clear") { _, _ ->
                     CookieManager.getInstance().removeAllCookies(null)
                     WebStorage.getInstance().deleteAllData()
@@ -89,32 +149,41 @@ class SettingsActivity : BaseActivity() {
 
         header("About")
         action("Version & build info") {
-            AlertDialog.Builder(this).setTitle("GEO-CONNECT 4.0.0")
-                .setMessage("GEOCENTRIX-LK\nOwner: BIG BOSS\nPackage: bb.geo.connect.app\nAndroid 10 – 18+\nUniversal APK (armeabi-v7a, arm64-v8a, x86, x86_64)\n\nFeatures: multi-tab, ads/tracker block, DNT, cookie controls, Google sign-in fix, advanced inject, tools menu.")
+            modernDialog().setTitle("GEO-CONNECT 4.5.0")
+                .setMessage("GEOCENTRIX-LK\nOwner: BIG BOSS\nPackage: bb.geo.connect.app\nAndroid 10 – 18+\n\n4.3: Modern UI · long-press cards (edit / delete / move) · home toolbar")
                 .setPositiveButton("OK", null).show()
         }
     }
 
-    private fun header(t: String) = list.addView(TextView(this).apply {
-        text = t; textSize = 18f; setTextColor(0xFF1F51FF.toInt()); setPadding(0, dp(16), 0, dp(8))
-    })
+    private fun header(t: String) = list.addView(sectionTitle(t))
 
-    private fun action(t: String, run: () -> Unit) = list.addView(Button(this).apply {
-        text = t; isAllCaps = false; setOnClickListener { run() }
-    })
+    private fun action(t: String, run: () -> Unit) {
+        list.addView(modernButton(t, accent = false, onClick = run).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
+        })
+    }
 
-    private fun toggle(t: String, key: String, def: Boolean) = list.addView(Switch(this).apply {
-        text = t; isChecked = flag(key, def); setPadding(0, dp(12), 0, dp(12))
-        setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean(key, on).apply() }
-    })
+    private fun toggle(t: String, key: String, def: Boolean) {
+        list.addView(Switch(this).apply {
+            text = t
+            isChecked = flag(key, def)
+            setTextColor(Ui.TEXT)
+            setPadding(dp(4), dp(14), dp(4), dp(14))
+            setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean(key, on).apply() }
+        })
+    }
 
-    private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_SHORT).show()
+    private fun field(hintText: String, type: Int) = modernInput(hintText, type)
 
-    private fun field(hintText: String, type: Int) = EditText(this).apply { hint = hintText; inputType = type }
-
-    private fun form(title: String, a: EditText, b: EditText, save: () -> Unit) {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(a); addView(b) }
-        AlertDialog.Builder(this).setTitle(title).setView(box)
+    private fun form(title: String, a: android.widget.EditText, b: android.widget.EditText, save: () -> Unit) {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            addView(a)
+            addView(android.view.View(this@SettingsActivity), -1, dp(8))
+            addView(b)
+        }
+        modernDialog().setTitle(title).setView(box)
             .setPositiveButton("Save") { _, _ -> save() }.setNegativeButton("Cancel", null).show()
     }
 
@@ -134,7 +203,7 @@ class SettingsActivity : BaseActivity() {
     private fun chooseCards() {
         val sites = allSites()
         val hidden = prefs.getStringSet("hidden", emptySet()).orEmpty().toMutableSet()
-        AlertDialog.Builder(this)
+        modernDialog()
             .setTitle("Show / hide cards")
             .setMultiChoiceItems(sites.map { it.label }.toTypedArray(),
                 BooleanArray(sites.size) { sites[it].id !in hidden }) { _, which, checked ->
@@ -153,8 +222,7 @@ class SettingsActivity : BaseActivity() {
             val n = name.text.toString().trim()
             val u = url.text.toString().trim()
             if (n.isEmpty() || !u.startsWith("https://")) {
-                toast("Need name and https:// URL")
-                return@form
+                toast("Need name and https:// URL"); return@form
             }
             val set = prefs.getStringSet("custom", emptySet()).orEmpty().toMutableSet()
             set.add("$n\n$u")
@@ -163,4 +231,34 @@ class SettingsActivity : BaseActivity() {
             build()
         }
     }
+    private fun downloadList(ads: Boolean) {
+        val input = modernInput("https://…/hosts.txt")
+        modernDialog().setTitle(if (ads) "Download ads list" else "Download trackers list")
+            .setMessage("Plain text, one host per line")
+            .setView(input)
+            .setPositiveButton("Download") { _, _ ->
+                val u = input.text.toString().trim()
+                if (!u.startsWith("https://")) { toast("Need https URL"); return@setPositiveButton }
+                toast("Downloading…")
+                BlockList.downloadAndMerge(this, ads, u) { ok, msg ->
+                    toast(if (ok) "OK · $msg" else "Fail · $msg")
+                }
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun editList(ads: Boolean) {
+        val text = BlockList.exportText(this, ads)
+        val input = modernInput("host per line").apply {
+            setText(text)
+            minLines = 6
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        modernDialog().setTitle(if (ads) "Custom ads hosts" else "Custom tracker hosts")
+            .setView(input)
+            .setPositiveButton("Save") { _, _ ->
+                BlockList.setFromText(this, ads, input.text.toString())
+                toast("Saved")
+            }.setNegativeButton("Cancel", null).show()
+    }
+
 }

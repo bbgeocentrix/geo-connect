@@ -38,5 +38,15 @@ object SocialMediaRepository {
         SocialMediaItem(id = "tumblr", label = "Tumblr", iconRes = R.drawable.ic_svc_tumblr, webUrl = "https://www.tumblr.com/", allowedHosts = listOf("tumblr.com"), androidPackage = "com.tumblr"),
         SocialMediaItem(id = "twitch", label = "Twitch", iconRes = R.drawable.ic_svc_twitch, webUrl = "https://m.twitch.tv/", allowedHosts = listOf("twitch.tv"), androidPackage = "tv.twitch.android.app"),
         SocialMediaItem(id = "bluesky", label = "Bluesky", iconRes = R.drawable.ic_svc_bluesky, webUrl = "https://bsky.app/", allowedHosts = listOf("bsky.app"), androidPackage = "xyz.blueskyweb.app"),
+        SocialMediaItem(id = "github", label = "GitHub", iconRes = R.drawable.ic_svc_github, webUrl = "https://github.com/", allowedHosts = listOf("github.com", "githubusercontent.com"), androidPackage = "com.github.android"),
+        SocialMediaItem(id = "gitlab", label = "GitLab", iconRes = R.drawable.ic_svc_gitlab, webUrl = "https://gitlab.com/", allowedHosts = listOf("gitlab.com"), androidPackage = "com.gitlab.app"),
+        SocialMediaItem(id = "mastodon", label = "Mastodon", iconRes = R.drawable.ic_svc_mastodon, webUrl = "https://mastodon.social/", allowedHosts = listOf("mastodon.social", "mastodon.online"), androidPackage = "org.joinmastodon.android"),
+        SocialMediaItem(id = "signal", label = "Signal", iconRes = R.drawable.ic_svc_signal, webUrl = "https://signal.org/", allowedHosts = listOf("signal.org"), androidPackage = "org.thoughtcrime.securesms"),
+        SocialMediaItem(id = "viber", label = "Viber", iconRes = R.drawable.ic_svc_viber, webUrl = "https://www.viber.com/", allowedHosts = listOf("viber.com"), androidPackage = "com.viber.voip"),
+        SocialMediaItem(id = "medium", label = "Medium", iconRes = R.drawable.ic_svc_medium, webUrl = "https://medium.com/", allowedHosts = listOf("medium.com"), androidPackage = "com.medium.reader"),
+        SocialMediaItem(id = "spotify", label = "Spotify", iconRes = R.drawable.ic_svc_spotify, webUrl = "https://open.spotify.com/", allowedHosts = listOf("spotify.com"), androidPackage = "com.spotify.music"),
+        SocialMediaItem(id = "quora", label = "Quora", iconRes = R.drawable.ic_svc_quora, webUrl = "https://www.quora.com/", allowedHosts = listOf("quora.com"), androidPackage = "com.quora.android"),
+        SocialMediaItem(id = "behance", label = "Behance", iconRes = R.drawable.ic_svc_behance, webUrl = "https://www.behance.net/", allowedHosts = listOf("behance.net"), androidPackage = "com.behance.behance"),
+        SocialMediaItem(id = "dribbble", label = "Dribbble", iconRes = R.drawable.ic_svc_dribbble, webUrl = "https://dribbble.com/", allowedHosts = listOf("dribbble.com"), androidPackage = "com.dribbble.dribbble"),
     )
 }
