@@ -12,8 +12,8 @@ android {
         applicationId = "bb.geo.connect.app"
         minSdk = 29 // Android 10
         targetSdk = 36
-        versionCode = 6
-        versionName = "4.0.0"
+        versionCode = 11
+        versionName = "4.5.0"
         // Universal APK: all ABIs in one file
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
