@@ -1,7 +1,6 @@
-GEO-CONNECT v4.5.0 (versionCode 11) — GEOCENTRIX-LK | Owner: BIG BOSS
+GEO-CONNECT v4.7.0 (versionCode 13) — GEOCENTRIX-LK | Owner: BIG BOSS
 
-EN
-- Manage ads & trackers resources: download host lists (URL), edit custom lists, clear, sizes
-- Built-in + custom host block lists (BlockList)
-- WebView toolbar: SVG icons (home, reload, tabs, share, menu) — no duplicate icons
-- Modern menu panel with unique SVG icons per action
+Menu / tools / settings expanded:
+- Home menu: protection status, load packs, toggles, clear cache
+- WebView menu: inject, packs, stop loading, share, tabs, hard reload, more
+- Settings: force HTTPS, block popups, no autoplay, default tab URL, diagnostics, reset toggles, export summary
