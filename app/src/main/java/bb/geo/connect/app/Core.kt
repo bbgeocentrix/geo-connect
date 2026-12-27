@@ -339,19 +339,43 @@ fun Context.updateCustomSite(oldId: String, newName: String, newUrl: String) {
 }
 
 
-/** Built-in + custom ad/tracker host lists (prefs). */
+/** Built-in + asset + custom ad/tracker host lists. */
 object BlockList {
     val BUILTIN_ADS = listOf(
         "doubleclick.net", "googlesyndication.com", "googleadservices.com",
-        "adservice.google.com", "pagead2.googlesyndication.com",
-        "static.ads-twitter.com", "ads-twitter.com", "taboola.com", "outbrain.com",
-        "criteo.com", "adnxs.com", "adsrvr.org", "moatads.com", "amazon-adsystem.com",
-        "advertising.com", "adsafeprotected.com", "pubmatic.com"
+        "adservice.google.com", "pagead2.googlesyndication.com", "tpc.googlesyndication.com",
+        "static.ads-twitter.com", "ads-twitter.com", "ads.twitter.com",
+        "taboola.com", "outbrain.com", "criteo.com", "criteo.net",
+        "adnxs.com", "adsrvr.org", "moatads.com", "amazon-adsystem.com",
+        "advertising.com", "adsafeprotected.com", "pubmatic.com", "openx.net",
+        "rubiconproject.com", "casalemedia.com", "media.net", "mgid.com",
+        "propellerads.com", "popads.net", "exoclick.com", "juicyads.com",
+        "unityads.unity3d.com", "vungle.com", "chartboost.com", "inmobi.com",
+        "applovin.com", "pangle.io", "mintegral.com", "ironsrc.com"
     )
     val BUILTIN_TRACKERS = listOf(
         "google-analytics.com", "googletagmanager.com", "googletagservices.com",
-        "scorecardresearch.com", "hotjar.com", "clarity.ms", "segment.io", "segment.com",
-        "mixpanel.com", "amplitude.com", "facebook.net", "connect.facebook.net"
+        "analytics.google.com", "scorecardresearch.com", "hotjar.com", "clarity.ms",
+        "segment.io", "segment.com", "mixpanel.com", "amplitude.com",
+        "facebook.net", "connect.facebook.net", "analytics.twitter.com",
+        "bat.bing.com", "mc.yandex.ru", "fullstory.com", "heapanalytics.com",
+        "newrelic.com", "nr-data.net", "sentry.io", "quantserve.com",
+        "chartbeat.com", "optimizely.com", "branch.io", "appsflyer.com",
+        "adjust.com", "kochava.com", "flurry.com"
+    )
+
+    /** Preset remote host-list sources (choose + download). */
+    data class Source(val name: String, val url: String, val ads: Boolean)
+
+    val PRESETS = listOf(
+        Source("StevenBlack hosts (ads+malware core)", "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts", true),
+        Source("AdAway official hosts", "https://raw.githubusercontent.com/AdAway/adaway.github.io/master/hosts.txt", true),
+        Source("SomeoneWhoCares hosts", "https://someonewhocares.org/hosts/zero/hosts", true),
+        Source("WinHelp2002 MVPS hosts", "https://winhelp2002.mvps.org/hosts.txt", true),
+        Source("yoyo.org ad servers", "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext", true),
+        Source("AdGuard DNS filter (hosts-like)", "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt", true),
+        Source("EasyPrivacy trackers (easylist)", "https://easylist.to/easylist/easyprivacy.txt", false),
+        Source("Fanboy Complete trackers", "https://secure.fanboy.co.nz/fanboy-complete.txt", false)
     )
 
     fun customAds(c: Context): Set<String> =
@@ -360,13 +384,31 @@ object BlockList {
     fun customTrackers(c: Context): Set<String> =
         c.prefs.getStringSet("block_tr_custom", emptySet()).orEmpty()
 
-    fun allAds(c: Context): Set<String> = (BUILTIN_ADS + customAds(c)).toSet()
-    fun allTrackers(c: Context): Set<String> = (BUILTIN_TRACKERS + customTrackers(c)).toSet()
+    fun assetHosts(c: Context, ads: Boolean): Set<String> {
+        val name = if (ads) "hosts_ads.txt" else "hosts_trackers.txt"
+        return try {
+            c.assets.open(name).bufferedReader().use { it.readText() }
+                .lines()
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && !it.startsWith("#") }
+                .map { it.lowercase().removePrefix("www.") }
+                .filter { it.contains(".") }
+                .toSet()
+        } catch (_: Exception) { emptySet() }
+    }
+
+    fun allAds(c: Context): Set<String> =
+        (BUILTIN_ADS + assetHosts(c, true) + customAds(c)).toSet()
+
+    fun allTrackers(c: Context): Set<String> =
+        (BUILTIN_TRACKERS + assetHosts(c, false) + customTrackers(c)).toSet()
 
     fun addCustom(c: Context, ads: Boolean, hosts: Collection<String>) {
         val key = if (ads) "block_ads_custom" else "block_tr_custom"
         val set = c.prefs.getStringSet(key, emptySet()).orEmpty().toMutableSet()
-        hosts.map { it.trim().lowercase().removePrefix("www.") }.filter { it.contains(".") }.forEach { set.add(it) }
+        hosts.map { it.trim().lowercase().removePrefix("www.") }
+            .filter { it.contains(".") }
+            .forEach { set.add(it) }
         c.prefs.edit().putStringSet(key, set).apply()
     }
 
@@ -377,7 +419,7 @@ object BlockList {
     fun setFromText(c: Context, ads: Boolean, text: String) {
         val hosts = text.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
         val key = if (ads) "block_ads_custom" else "block_tr_custom"
-        c.prefs.edit().putStringSet(key, hosts.map { it.lowercase().removePrefix("www.") }.toSet()).apply()
+        c.prefs.edit().putStringSet(key, hosts.map { it.lowercase().removePrefix("www.") }.filter { it.contains(".") }.toSet()).apply()
     }
 
     fun exportText(c: Context, ads: Boolean): String {
@@ -385,39 +427,57 @@ object BlockList {
         return set.sorted().joinToString("\n")
     }
 
-    /** Download a plain host list (one host per line) and merge into custom list. */
+    fun parseHostsBody(body: String): Set<String> {
+        val out = linkedSetOf<String>()
+        body.lines().forEach { raw ->
+            var line = raw.trim()
+            if (line.isEmpty() || line.startsWith("#") || line.startsWith("!") || line.startsWith("[")) return@forEach
+            // hosts file: 0.0.0.0 domain  OR  127.0.0.1 domain
+            if (line.startsWith("0.0.0.0") || line.startsWith("127.0.0.1") || line.startsWith("::")) {
+                val parts = line.split(Regex("\\s+"))
+                if (parts.size >= 2) line = parts[1]
+            }
+            // adblock-ish ||domain^
+            line = line.removePrefix("||").substringBefore("^").substringBefore("$").substringBefore("/")
+            line = line.lowercase().removePrefix("www.").trim('.')
+            if (line.contains(".") && !line.contains("*") && !line.contains(" ") && line.length in 3..120) {
+                out.add(line)
+            }
+        }
+        return out
+    }
+
     fun downloadAndMerge(c: Context, ads: Boolean, url: String, onDone: (Boolean, String) -> Unit) {
         Thread {
             try {
                 val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                conn.connectTimeout = 12000
-                conn.readTimeout = 20000
+                conn.connectTimeout = 15000
+                conn.readTimeout = 45000
                 conn.requestMethod = "GET"
-                conn.setRequestProperty("User-Agent", "GEO-CONNECT/4.5")
+                conn.instanceFollowRedirects = true
+                conn.setRequestProperty("User-Agent", "GEO-CONNECT/4.6")
                 val code = conn.responseCode
                 if (code !in 200..299) {
-                    android.os.Handler(android.os.Looper.getMainLooper()).post {
-                        onDone(false, "HTTP $code")
-                    }
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { onDone(false, "HTTP $code") }
                     return@Thread
                 }
                 val body = conn.inputStream.bufferedReader().readText()
-                val hosts = body.lines().map { it.trim() }
-                    .filter { it.isNotEmpty() && !it.startsWith("#") && !it.startsWith("!") }
-                    .map { it.split(Regex("\\s+"))[0].lowercase().removePrefix("||").removePrefix("www.").trim('.') }
-                    .filter { it.contains(".") && !it.contains("*") && !it.contains("/") }
-                    .toSet()
+                val hosts = parseHostsBody(body)
                 addCustom(c, ads, hosts)
                 c.prefs.edit().putLong(if (ads) "ads_list_ts" else "tr_list_ts", System.currentTimeMillis()).apply()
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    onDone(true, "${hosts.size} hosts")
-                }
+                android.os.Handler(android.os.Looper.getMainLooper()).post { onDone(true, "${hosts.size} hosts") }
             } catch (e: Exception) {
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    onDone(false, e.message?.take(60) ?: "fail")
+                    onDone(false, e.message?.take(80) ?: "fail")
                 }
             }
         }.start()
+    }
+
+    fun loadFullAssetPack(c: Context, ads: Boolean): Int {
+        val hosts = assetHosts(c, ads)
+        addCustom(c, ads, hosts)
+        return hosts.size
     }
 }
 

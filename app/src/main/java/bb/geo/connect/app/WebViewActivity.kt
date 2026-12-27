@@ -195,9 +195,16 @@ class WebViewActivity : BaseActivity() {
                 prefs.edit().putBoolean("dnt", !flag("dnt", true)).apply()
             },
             Row(R.drawable.ic_mn_cookie, "Cookies") { cookieDialog() },
-            Row(R.drawable.ic_mn_list, "Block lists") {
+            Row(R.drawable.ic_mn_list, "Block lists / Settings") {
                 startActivity(Intent(this, SettingsActivity::class.java))
             },
+            Row(R.drawable.ic_mn_list, "Load ads pack") {
+                toast("Ads · ${BlockList.loadFullAssetPack(this, true)}")
+            },
+            Row(R.drawable.ic_mn_list, "Load trackers pack") {
+                toast("Trackers · ${BlockList.loadFullAssetPack(this, false)}")
+            },
+            Row(R.drawable.ic_mn_ads, "Re-inject blockers") { injectNow(); toast("Injected") },
             Row(R.drawable.ic_mn_clear, "Clear site data") {
                 try {
                     CookieManager.getInstance().removeAllCookies(null)
@@ -212,9 +219,15 @@ class WebViewActivity : BaseActivity() {
                 val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 cm.setPrimaryClip(android.content.ClipData.newPlainText("url", url))
             },
+            Row(R.drawable.ic_tb_share, "Share page") { share() },
+            Row(R.drawable.ic_tb_tabs, "Tabs") { showTabs() },
             Row(R.drawable.ic_tb_reload, "Hard reload") {
                 web?.clearCache(true); web?.reload()
-            }
+            },
+            Row(R.drawable.ic_mn_desktop, "Request desktop site") {
+                prefs.edit().putBoolean("desktop", true).apply(); web?.reload()
+            },
+            Row(R.drawable.ic_mn_find, "Stop loading") { web?.stopLoading() }
         )
         rows.forEach { row ->
             val line = LinearLayout(this).apply {
@@ -439,7 +452,7 @@ class WebViewActivity : BaseActivity() {
             allowContentAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE // helps some login iframes
             loadsImagesAutomatically = !flag("saver")
-            mediaPlaybackRequiresUserGesture = flag("media_gesture", true)
+            mediaPlaybackRequiresUserGesture = flag("media_gesture", true) || flag("no_autoplay", true)
             setSupportMultipleWindows(false)
             javaScriptCanOpenWindowsAutomatically = false
             if (Build.VERSION.SDK_INT >= 26) safeBrowsingEnabled = flag("safe_browsing", true)
@@ -460,7 +473,7 @@ class WebViewActivity : BaseActivity() {
                 try {
                     val url = request.url
                     if (url.scheme == "geoconnect") { view.loadUrl(failedUrl ?: site.webUrl); return true }
-                    if (url.scheme == "http") {
+                    if (url.scheme == "http" && flag("force_https", true)) {
                         view.loadUrl(url.buildUpon().scheme("https").build().toString())
                         return true
                     }

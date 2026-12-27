@@ -110,8 +110,20 @@ class HomeActivity : BaseActivity() {
     private fun showMenu(anchor: View) {
         val popup = PopupMenu(this, anchor)
         listOf(
-            "Settings", "Add website", "Reset card order", "Show hidden cards",
-            "Lock now", "Clear browsing data", "About"
+            "Settings",
+            "Add website",
+            "Reset card order",
+            "Show hidden cards",
+            "Protection status",
+            "Load full ads pack",
+            "Load full trackers pack",
+            "Choose host list download",
+            "Toggle ads block",
+            "Toggle trackers block",
+            "Lock now",
+            "Clear browsing data",
+            "Clear cache only",
+            "About"
         ).forEach { popup.menu.add(it) }
         popup.setOnMenuItemClickListener {
             when (it.title) {
@@ -119,6 +131,27 @@ class HomeActivity : BaseActivity() {
                 "Add website" -> promptAddSite()
                 "Reset card order" -> { prefs.edit().remove("order").apply(); onResume() }
                 "Show hidden cards" -> showHidden()
+                "Protection status" -> {
+                    modernDialog().setTitle("Protection")
+                        .setMessage(
+                            "Ads: ${if (flag("ads", true)) "ON" else "OFF"}\n" +
+                            "Trackers: ${if (flag("trackers", true)) "ON" else "OFF"}\n" +
+                            "DNT: ${if (flag("dnt", true)) "ON" else "OFF"}\n" +
+                            "Ads hosts: ${BlockList.allAds(this).size}\n" +
+                            "Tracker hosts: ${BlockList.allTrackers(this).size}"
+                        ).setPositiveButton("OK", null).show()
+                }
+                "Load full ads pack" -> toast("Ads pack · ${BlockList.loadFullAssetPack(this, true)} hosts")
+                "Load full trackers pack" -> toast("Trackers · ${BlockList.loadFullAssetPack(this, false)} hosts")
+                "Choose host list download" -> startActivity(Intent(this, SettingsActivity::class.java))
+                "Toggle ads block" -> {
+                    prefs.edit().putBoolean("ads", !flag("ads", true)).apply()
+                    toast("Ads ${if (flag("ads", true)) "ON" else "OFF"}")
+                }
+                "Toggle trackers block" -> {
+                    prefs.edit().putBoolean("trackers", !flag("trackers", true)).apply()
+                    toast("Trackers ${if (flag("trackers", true)) "ON" else "OFF"}")
+                }
                 "Lock now" -> if (Lock.enabled(this)) {
                     Lock.unlocked = false
                     startActivity(Intent(this, LockActivity::class.java))
@@ -128,9 +161,16 @@ class HomeActivity : BaseActivity() {
                         android.webkit.CookieManager.getInstance().removeAllCookies(null)
                         android.webkit.WebStorage.getInstance().deleteAllData()
                         android.webkit.WebView(this).apply { clearCache(true); destroy() }
+                        toast("Cleared")
                     } catch (_: Exception) {}
                 }
-                else -> modernDialog().setTitle("GEO-CONNECT 4.4.0")
+                "Clear cache only" -> {
+                    try {
+                        android.webkit.WebView(this).apply { clearCache(true); destroy() }
+                        toast("Cache cleared")
+                    } catch (_: Exception) {}
+                }
+                else -> modernDialog().setTitle("GEO-CONNECT 4.7.0")
                     .setMessage("GEOCENTRIX-LK · BIG BOSS")
                     .setPositiveButton("OK", null).show()
             }

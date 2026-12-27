@@ -77,6 +77,21 @@ class SettingsActivity : BaseActivity() {
         toggle("Open unknown links in browser", "external_links", true)
         toggle("Media needs tap to play", "media_gesture", true)
         toggle("Safe Browsing", "safe_browsing", true)
+        toggle("Force HTTPS upgrades", "force_https", true)
+        toggle("Block popups / extra windows", "block_popups", true)
+        toggle("Disable autoplay media", "no_autoplay", true)
+        toggle("Show page URL in title", "show_url_title", true)
+        action("Default homepage for new tabs") {
+            val input = modernInput("https://…")
+            input.setText(prefs.getString("default_tab_url", "") ?: "")
+            modernDialog().setTitle("New tab URL")
+                .setView(input)
+                .setPositiveButton("Save") { _, _ ->
+                    val u = input.text.toString().trim()
+                    if (u.isEmpty() || u.startsWith("https://"))
+                        prefs.edit().putString("default_tab_url", u).apply()
+                }.setNegativeButton("Cancel", null).show()
+        }
         action("Text size (zoom %)") {
             val sizes = arrayOf("75%", "90%", "100%", "110%", "125%", "150%")
             val values = intArrayOf(75, 90, 100, 110, 125, 150)
@@ -97,15 +112,33 @@ class SettingsActivity : BaseActivity() {
         }
 
         header("Block lists 📋")
-        action("Download ads list (URL)") { downloadList(true) }
-        action("Download trackers list (URL)") { downloadList(false) }
+        action("Choose & download host list") { chooseAndDownload() }
+        action("Download custom URL (ads)") { downloadList(true) }
+        action("Download custom URL (trackers)") { downloadList(false) }
+        action("Load full ads pack (built-in file)") {
+            val n = BlockList.loadFullAssetPack(this, true)
+            toast("Ads pack · $n hosts")
+        }
+        action("Load full trackers pack (built-in file)") {
+            val n = BlockList.loadFullAssetPack(this, false)
+            toast("Trackers pack · $n hosts")
+        }
         action("Edit custom ads hosts") { editList(true) }
         action("Edit custom tracker hosts") { editList(false) }
         action("Clear custom ads list") { BlockList.clearCustom(this, true); toast("Cleared") }
         action("Clear custom trackers list") { BlockList.clearCustom(this, false); toast("Cleared") }
         action("Show list sizes") {
             modernDialog().setTitle("Block lists")
-                .setMessage("Ads built-in: ${BlockList.BUILTIN_ADS.size}\nAds custom: ${BlockList.customAds(this).size}\nTrackers built-in: ${BlockList.BUILTIN_TRACKERS.size}\nTrackers custom: ${BlockList.customTrackers(this).size}")
+                .setMessage(
+                    "Ads built-in: ${BlockList.BUILTIN_ADS.size}\n" +
+                    "Ads asset file: ${BlockList.assetHosts(this, true).size}\n" +
+                    "Ads custom: ${BlockList.customAds(this).size}\n" +
+                    "Ads total active: ${BlockList.allAds(this).size}\n\n" +
+                    "Trackers built-in: ${BlockList.BUILTIN_TRACKERS.size}\n" +
+                    "Trackers asset file: ${BlockList.assetHosts(this, false).size}\n" +
+                    "Trackers custom: ${BlockList.customTrackers(this).size}\n" +
+                    "Trackers total active: ${BlockList.allTrackers(this).size}"
+                )
                 .setPositiveButton("OK", null).show()
         }
 
@@ -147,9 +180,49 @@ class SettingsActivity : BaseActivity() {
             toast("Cache cleared")
         }
 
+        header("Tools 🛠️")
+        action("Open WebView diagnostics") {
+            modernDialog().setTitle("Diagnostics")
+                .setMessage(
+                    "Ads hosts: ${BlockList.allAds(this).size}\n" +
+                    "Tracker hosts: ${BlockList.allTrackers(this).size}\n" +
+                    "Custom sites: ${customSites().size}\n" +
+                    "Hidden cards: ${prefs.getStringSet("hidden", emptySet())?.size ?: 0}\n" +
+                    "JS: ${flag("js", true)} · Speed: ${flag("speed", true)}\n" +
+                    "Login-safe: ${flag("login_safe", true)}"
+                ).setPositiveButton("OK", null).show()
+        }
+        action("Reset all browsing toggles") {
+            modernDialog().setTitle("Reset toggles?")
+                .setPositiveButton("Reset") { _, _ ->
+                    val keys = listOf(
+                        "js","clean","saver","dark","desktop","speed","external_links",
+                        "media_gesture","safe_browsing","ads","trackers","dnt","cookie_banner",
+                        "login_safe","cookies_3p","cookies_accept","geo_allow","force_https",
+                        "block_popups","no_autoplay","show_url_title","anim_text","anim_type"
+                    )
+                    val e = prefs.edit()
+                    keys.forEach { e.remove(it) }
+                    e.apply()
+                    build()
+                    toast("Reset")
+                }.setNegativeButton("Cancel", null).show()
+        }
+        action("Export protection summary") {
+            val msg =
+                "GEO-CONNECT protection\n" +
+                "Ads total: ${BlockList.allAds(this).size}\n" +
+                "Trackers total: ${BlockList.allTrackers(this).size}\n" +
+                "Ads custom: ${BlockList.customAds(this).size}\n" +
+                "Trackers custom: ${BlockList.customTrackers(this).size}"
+            val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, msg)
+            startActivity(android.content.Intent.createChooser(send, "Export"))
+        }
+
         header("About")
         action("Version & build info") {
-            modernDialog().setTitle("GEO-CONNECT 4.5.0")
+            modernDialog().setTitle("GEO-CONNECT 4.7.0")
                 .setMessage("GEOCENTRIX-LK\nOwner: BIG BOSS\nPackage: bb.geo.connect.app\nAndroid 10 – 18+\n\n4.3: Modern UI · long-press cards (edit / delete / move) · home toolbar")
                 .setPositiveButton("OK", null).show()
         }
@@ -259,6 +332,23 @@ class SettingsActivity : BaseActivity() {
                 BlockList.setFromText(this, ads, input.text.toString())
                 toast("Saved")
             }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun chooseAndDownload() {
+        val names = BlockList.PRESETS.map { it.name }.toTypedArray()
+        modernDialog().setTitle("Choose host list")
+            .setItems(names) { _, i ->
+                val src = BlockList.PRESETS[i]
+                val kind = if (src.ads) "ads" else "trackers"
+                modernDialog().setTitle(src.name)
+                    .setMessage(src.url + "\n\nMerge into " + kind + " custom list?")
+                    .setPositiveButton("Download") { _, _ ->
+                        toast("Downloading…")
+                        BlockList.downloadAndMerge(this, src.ads, src.url) { ok, msg ->
+                            toast(if (ok) "OK · $msg" else "Fail · $msg")
+                        }
+                    }.setNegativeButton("Cancel", null).show()
+            }.setNegativeButton("Close", null).show()
     }
 
 }
