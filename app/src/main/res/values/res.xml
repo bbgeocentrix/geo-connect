@@ -1,11 +1,15 @@
 <resources>
   <string name="app_name">GEO-CONNECT</string>
-  <color name="black2">#080808</color>
+  <color name="black2">#0A0B0F</color>
+  <color name="surface">#12141A</color>
+  <color name="accent">#1F51FF</color>
+  <color name="accent2">#4169E1</color>
   <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
     <item name="android:windowBackground">@drawable/splash</item>
     <item name="android:colorAccent">#1F51FF</item>
     <item name="android:colorPrimary">#0F52BA</item>
     <item name="android:statusBarColor">@color/black2</item>
     <item name="android:navigationBarColor">@color/black2</item>
+    <item name="android:windowLightStatusBar">false</item>
   </style>
 </resources>
